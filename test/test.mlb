@@ -1,0 +1,10 @@
+(* Test executable basis: the aead library (which pulls in the vendored
+ * sml-chacha20 + sml-aes primitives) plus the harness, vectors and runner. *)
+$(SML_LIB)/basis/basis.mlb
+../src/aead.mlb
+harness.sml
+support.sml
+test_vectors.sml
+test_facade.sml
+entry.sml
+main.sml

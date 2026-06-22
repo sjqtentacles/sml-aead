@@ -1,0 +1,12 @@
+(* MLB for the sml-aead library: the vendored cipher primitives
+ * (sml-chacha20 gives ChaCha20 / Poly1305 / ChaCha20Poly1305; sml-aes gives
+ * AesBlock / AesGcm) loaded first, then the AEAD facade.
+ *
+ * The dependency .mlb files are brought in WITHOUT a `local` wrapper so that
+ * consumers (the test suite, examples) can use the primitive structures
+ * alongside Aead. *)
+$(SML_LIB)/basis/basis.mlb
+../lib/github.com/sjqtentacles/sml-chacha20/sources.mlb
+../lib/github.com/sjqtentacles/sml-aes/sources.mlb
+aead.sig
+aead.sml
