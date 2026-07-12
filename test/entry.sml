@@ -4,6 +4,7 @@ fun runAllSuites () =
   ( Harness.reset ()
   ; VectorTests.run ()
   ; FacadeTests.run ()
+  ; PropTests.run ()
   ; Harness.run () )
 
 fun main () =

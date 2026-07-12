@@ -3,4 +3,5 @@ package github.com/sjqtentacles/sml-aead
 require {
   github.com/sjqtentacles/sml-chacha20
   github.com/sjqtentacles/sml-aes
+  github.com/sjqtentacles/sml-check
 }
