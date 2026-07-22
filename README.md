@@ -1,5 +1,7 @@
 # sml-aead
 
+[![CI](https://github.com/sjqtentacles/sml-aead/actions/workflows/ci.yml/badge.svg)](https://github.com/sjqtentacles/sml-aead/actions/workflows/ci.yml)
+
 A single, algorithm-agnostic **AEAD** (authenticated encryption with associated
 data) facade in pure Standard ML, over the cipher primitives that already exist
 in the sjqtentacles ecosystem:
