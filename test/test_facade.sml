@@ -57,6 +57,31 @@ struct
             (op' (String.substring (sealed, 0, Aead.tagLen - 1)) = NONE)
         end) algs
 
+      val () = section "every tag byte is checked"
+      (* lengths on and off the 16-byte padding boundary *)
+      val () = List.app (fn (name, alg) =>
+        let
+          val key = keyOf alg
+          val nonce = nonceOf alg
+          fun ok n =
+            let
+              val aad = CharVector.tabulate (n, fn i => Char.chr (i mod 256))
+              val pt = CharVector.tabulate (n + 1, fn i => Char.chr (255 - i mod 256))
+              val sealed = Aead.seal alg {key=key, nonce=nonce, aad=aad, plaintext=pt}
+              fun op' s = Aead.open' alg {key=key, nonce=nonce, aad=aad, ciphertext=s}
+              fun flip k =
+                String.substring (sealed, 0, k)
+                ^ flipFirst (String.extract (sealed, k, NONE))
+            in
+              op' sealed = SOME pt
+              andalso List.all (fn i => op' (flip (n + 1 + i)) = NONE)
+                        (List.tabulate (Aead.tagLen, fn i => i))
+            end
+        in
+          check (name ^ ": any of the 16 tag bytes flipped -> NONE")
+            (List.all ok [0, 1, 15, 16, 17, 63, 64])
+        end) algs
+
       val () = section "empty plaintext / empty aad"
       val () = List.app (fn (name, alg) =>
         let
@@ -78,5 +103,18 @@ struct
         ; checkRaises (name ^ ": open' short key raises")
             (fn () => Aead.open' alg {key="short", nonce=nonceOf alg, aad="", ciphertext=""}) ))
         algs
+
+      val () = section "Poly1305 key length"
+      fun outcome f = (ignore (f ()); "accepted")
+                      handle Aead.Aead m => m | e => exnName e
+      val () = List.app (fn n =>
+        let val key = CharVector.tabulate (n, fn i => Char.chr (i + 1))
+            val msg = "key must be 32 bytes, got " ^ Int.toString n
+        in
+          checkString ("mac: " ^ Int.toString n ^ "-byte key")
+            (msg, outcome (fn () => Aead.Poly1305.mac key "m"));
+          checkString ("macHex: " ^ Int.toString n ^ "-byte key")
+            (msg, outcome (fn () => Aead.Poly1305.macHex key "m"))
+        end) [0, 31, 33]
     in () end
 end

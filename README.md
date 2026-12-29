@@ -21,7 +21,7 @@ both [MLton](http://mlton.org/) and [Poly/ML](https://www.polyml.org/).
 
 ## Status
 
-- 50 assertions, green on MLton and Poly/ML (byte-identical output).
+- 63 assertions, green on MLton and Poly/ML (byte-identical output).
 - Vendors `sml-chacha20` + `sml-aes` (Layout B), so the repo builds standalone.
 - Validated against the **official vectors**:
   - **RFC 8439 §2.5.2** — Poly1305 one-time MAC.
@@ -138,8 +138,8 @@ structure Poly1305 :
 | --- | --- |
 | `keyLen alg` / `nonceLen alg` | required key / nonce length in bytes (`nonceLen` is always 12) |
 | `seal alg {key, nonce, aad, plaintext}` | encrypt + authenticate; returns `ciphertext` with the 16-byte tag appended; raises `Aead` on a wrong key/nonce length |
-| `open' alg {key, nonce, aad, ciphertext}` | verify the tag in constant time and decrypt; `SOME plaintext` on success, `NONE` if authentication fails or the input is shorter than the tag |
-| `Poly1305.mac key msg` | RFC 8439 §2.5 one-time authenticator with a 32-byte `key` |
+| `open' alg {key, nonce, aad, ciphertext}` | verify the tag (every tag byte is compared, no early exit; the ciphers themselves are not constant-time) and decrypt; `SOME plaintext` on success, `NONE` if authentication fails or the input is shorter than the tag |
+| `Poly1305.mac key msg` | RFC 8439 §2.5 one-time authenticator with a 32-byte `key`; raises `Aead` on any other key length |
 
 ### Conventions
 
